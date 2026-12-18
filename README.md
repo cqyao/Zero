@@ -11,4 +11,15 @@ generates a consistent PDF invoice and opens a pre-filled email with the PDF att
 Check the `Issues` page for an exhaustive list.
 - No urgent issues so far!
 
+## Creating a new issue
+### Feature request
+The title should state the feature.
+Next, add headers with `Summary`, `Why This Is Needed`, `How To Implement` (If possible), and `How To Test`.
+Give as many test cases in `How To Test` to streamline the process.
+Select `Feature` under `Type`.
+
+### Bug report
+The title should state the bug.
+Next, add headers with `Summary`, `How To Recreate`, `How To Fix` (If possible), `Expected Behaviour`, and `Current Behaviour`.
+Select `Bug` under `Type`.
 
