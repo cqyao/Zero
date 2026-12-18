@@ -58,6 +58,7 @@ struct ClientEditor: View {
 
     @State private var name: String
     @State private var email: String
+    @State private var identifier: String
     @State private var rateCents: Int
     @State private var showingRatePad = false
     @State private var subjectTemplate: String
@@ -67,6 +68,7 @@ struct ClientEditor: View {
         self.client = client
         _name = State(initialValue: client?.name ?? "")
         _email = State(initialValue: client?.email ?? "")
+        _identifier = State(initialValue: client?.identifier ?? "")
         _rateCents = State(initialValue: Int(((client?.dayRate ?? 0) * 100).rounded()))
         _subjectTemplate = State(initialValue: client?.subjectTemplate ?? Client.defaultSubject)
         _bodyTemplate = State(initialValue: client?.bodyTemplate ?? Client.defaultBody)
@@ -83,6 +85,7 @@ struct ClientEditor: View {
         !name.trimmingCharacters(in: .whitespaces).isEmpty && !email.isEmpty
     }
 
+    private let maxIDLength = 3
     var body: some View {
         NavigationStack {
             Form {
@@ -92,6 +95,13 @@ struct ClientEditor: View {
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                    TextField("ID", text: $identifier)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.characters)
+                        .onChange(of: identifier) {
+                            identifier = String(identifier.prefix(maxIDLength))
+                        }
+                        
                     Button {
                         showingRatePad = true
                     } label: {
@@ -134,12 +144,14 @@ struct ClientEditor: View {
         if let client {
             client.name = name
             client.email = email
+            client.identifier = identifier
             client.dayRate = dayRate
             client.subjectTemplate = subjectTemplate
             client.bodyTemplate = bodyTemplate
         } else {
             context.insert(Client(name: name,
                                   email: email,
+                                  identifier: identifier,
                                   dayRate: dayRate,
                                   subjectTemplate: subjectTemplate,
                                   bodyTemplate: bodyTemplate))

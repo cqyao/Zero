@@ -108,6 +108,7 @@ struct NewInvoiceView: View {
             dueDate: dueDate,
             clientName: client.name,
             clientEmail: client.email,
+            clientID: client.identifier,
             currencyCode: business.currencyCode,
             taxLabel: business.taxLabel,
             taxRatePercent: business.taxRatePercent

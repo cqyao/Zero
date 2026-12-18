@@ -5,6 +5,7 @@ import SwiftData
 final class Client {
     var name: String
     var email: String
+    var identifier: String
     var dayRate: Double
     var subjectTemplate: String
     var bodyTemplate: String
@@ -25,11 +26,13 @@ final class Client {
 
     init(name: String = "",
          email: String = "",
+         identifier: String = "",
          dayRate: Double = 0,
          subjectTemplate: String = Client.defaultSubject,
          bodyTemplate: String = Client.defaultBody) {
         self.name = name
         self.email = email
+        self.identifier = identifier
         self.dayRate = dayRate
         self.subjectTemplate = subjectTemplate
         self.bodyTemplate = bodyTemplate
@@ -43,6 +46,7 @@ final class Invoice {
     var dueDate: Date
     var clientName: String
     var clientEmail: String
+    var clientID: String
     var currencyCode: String
     var taxLabel: String
     var taxRatePercent: Double
@@ -57,6 +61,7 @@ final class Invoice {
          dueDate: Date,
          clientName: String,
          clientEmail: String,
+         clientID: String,
          currencyCode: String,
          taxLabel: String,
          taxRatePercent: Double) {
@@ -65,12 +70,13 @@ final class Invoice {
         self.dueDate = dueDate
         self.clientName = clientName
         self.clientEmail = clientEmail
+        self.clientID = clientID
         self.currencyCode = currencyCode
         self.taxLabel = taxLabel
         self.taxRatePercent = taxRatePercent
     }
 
-    var displayNumber: String { String(format: "INV-%04d", number) }
+    var displayNumber: String { String(format: "# %@%03d", clientID, number) }
     var subtotal: Double { items.reduce(0) { $0 + $1.total } }
     var taxAmount: Double { subtotal * taxRatePercent / 100 }
     var total: Double { subtotal + taxAmount }
