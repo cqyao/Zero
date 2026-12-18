@@ -1,0 +1,93 @@
+import Foundation
+import SwiftData
+
+@Model
+final class Client {
+    var name: String
+    var email: String
+    var dayRate: Double
+    var subjectTemplate: String
+    var bodyTemplate: String
+
+    // Deleting a client keeps its invoices (they store their own copy of the name/email).
+    @Relationship(deleteRule: .nullify, inverse: \Invoice.client)
+    var invoices: [Invoice] = []
+
+    static let defaultSubject = "Invoice {invoice_number} from {my_name}"
+    static let defaultBody = """
+    Hi {client},
+
+    Please find attached invoice {invoice_number} for {total}, due on {due_date}.
+
+    Thanks,
+    {my_name}
+    """
+
+    init(name: String = "",
+         email: String = "",
+         dayRate: Double = 0,
+         subjectTemplate: String = Client.defaultSubject,
+         bodyTemplate: String = Client.defaultBody) {
+        self.name = name
+        self.email = email
+        self.dayRate = dayRate
+        self.subjectTemplate = subjectTemplate
+        self.bodyTemplate = bodyTemplate
+    }
+}
+
+@Model
+final class Invoice {
+    var number: Int
+    var issueDate: Date
+    var dueDate: Date
+    var clientName: String
+    var clientEmail: String
+    var currencyCode: String
+    var taxLabel: String
+    var taxRatePercent: Double
+
+    var client: Client?
+
+    @Relationship(deleteRule: .cascade, inverse: \LineItem.invoice)
+    var items: [LineItem] = []
+
+    init(number: Int,
+         issueDate: Date,
+         dueDate: Date,
+         clientName: String,
+         clientEmail: String,
+         currencyCode: String,
+         taxLabel: String,
+         taxRatePercent: Double) {
+        self.number = number
+        self.issueDate = issueDate
+        self.dueDate = dueDate
+        self.clientName = clientName
+        self.clientEmail = clientEmail
+        self.currencyCode = currencyCode
+        self.taxLabel = taxLabel
+        self.taxRatePercent = taxRatePercent
+    }
+
+    var displayNumber: String { String(format: "INV-%04d", number) }
+    var subtotal: Double { items.reduce(0) { $0 + $1.total } }
+    var taxAmount: Double { subtotal * taxRatePercent / 100 }
+    var total: Double { subtotal + taxAmount }
+}
+
+@Model
+final class LineItem {
+    var itemDescription: String
+    var quantity: Double   // days worked
+    var rate: Double       // rate per day at the time of invoicing
+    var invoice: Invoice?
+
+    init(itemDescription: String, quantity: Double, rate: Double) {
+        self.itemDescription = itemDescription
+        self.quantity = quantity
+        self.rate = rate
+    }
+
+    var total: Double { quantity * rate }
+}
