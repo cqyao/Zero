@@ -55,6 +55,7 @@ struct ClientEditor: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Query(sort: \Client.name) private var clients: [Client]
 
     @State private var name: String
     @State private var email: String
@@ -95,12 +96,31 @@ struct ClientEditor: View {
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    TextField("ID", text: $identifier)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.characters)
-                        .onChange(of: identifier) {
-                            identifier = String(identifier.prefix(maxIDLength))
+                    // The ID field and warning label
+                    VStack(alignment: .leading, spacing: 4) {
+                        TextField("ID", text: $identifier)
+                            .autocorrectionDisabled()
+                            .textInputAutocapitalization(.characters)
+                            .onChange(of: identifier) {
+                                let cleaned = identifier
+                                    .prefix(maxIDLength)
+                                    .filter { !$0.isWhitespace }
+                                identifier = String(cleaned)
+                            }
+                        ForEach(clients) { client in
+                            if identifier == client.identifier
+                                    .uppercased()
+                                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                                && name != client.name
+                                && identifier.count > 0
+                                {
+                                    Label("ID already exists, but you can still continue.", systemImage: "exclamationmark.triangle.fill")
+                                                .font(.footnote)
+                                                .foregroundStyle(.orange)
+                                                .transition(.opacity)
+                                }
                         }
+                    }
                         
                     Button {
                         showingRatePad = true
