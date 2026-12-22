@@ -103,7 +103,7 @@ struct NewInvoiceView: View {
         guard let client = selectedClient else { return }
 
         let invoice = Invoice(
-            number: BusinessInfo.takeNextInvoiceNumber(),
+            number: client.getNextInvoiceNumber(),
             issueDate: issueDate,
             dueDate: dueDate,
             clientName: client.name,

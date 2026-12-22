@@ -10,7 +10,6 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.taxLabel) private var taxLabel = "GST"
     @AppStorage(SettingsKey.taxRate) private var taxRate = 0.0
     @AppStorage(SettingsKey.terms) private var terms = 14
-    @AppStorage(SettingsKey.nextNumber) private var nextNumber = 1
 
     var body: some View {
         NavigationStack {
@@ -46,7 +45,6 @@ struct SettingsView: View {
                             .frame(width: 80)
                     }
                     Stepper("Payment terms: \(terms) days", value: $terms, in: 0...120)
-                    Stepper("Next invoice number: \(nextNumber)", value: $nextNumber, in: 1...99999)
                 }
             }
             .navigationTitle("Settings")

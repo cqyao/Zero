@@ -39,14 +39,6 @@ struct BusinessInfo {
             paymentTermsDays: d.object(forKey: SettingsKey.terms) as? Int ?? 14
         )
     }
-
-    /// Returns the next invoice number and increments the counter.
-    static func takeNextInvoiceNumber() -> Int {
-        let d = UserDefaults.standard
-        let n = max(1, d.integer(forKey: SettingsKey.nextNumber))
-        d.set(n + 1, forKey: SettingsKey.nextNumber)
-        return n
-    }
 }
 
 extension String {

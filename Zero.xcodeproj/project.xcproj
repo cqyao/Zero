@@ -29,9 +29,9 @@
     { "path": "Models.swift", "target-membership": [ "Zero/compile-sources" ] },
     { "path": "NewInvoiceView.swift", "target-membership": [ "Zero/compile-sources" ] },
     { "path": "NumberPad.swift", "target-membership": [ "Zero/compile-sources" ] },
-    { "path": "README.md", "target-membership": [ "Zero/resources" ] },
     { "path": "SettingsView.swift", "target-membership": [ "Zero/compile-sources" ] },
     { "path": "zeroApp-Bridging-Header.h" },
+    { "path": "README.md", "target-membership": [ "Zero/resources" ] },
   ],
   "targets": [
     {

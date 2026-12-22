@@ -7,9 +7,15 @@ final class Client {
     var email: String
     var identifier: String
     var dayRate: Double
+    var nextInvoiceNumber = 1
     var subjectTemplate: String
     var bodyTemplate: String
 
+    func getNextInvoiceNumber() -> Int {
+        let n = max(1, nextInvoiceNumber)
+        nextInvoiceNumber = n + 1
+        return nextInvoiceNumber
+    }
     // Deleting a client keeps its invoices (they store their own copy of the name/email).
     @Relationship(deleteRule: .nullify, inverse: \Invoice.client)
     var invoices: [Invoice] = []
@@ -28,12 +34,14 @@ final class Client {
          email: String = "",
          identifier: String = "",
          dayRate: Double = 0,
+         nextInvoiceNumber: Int = 1,
          subjectTemplate: String = Client.defaultSubject,
          bodyTemplate: String = Client.defaultBody) {
         self.name = name
         self.email = email
         self.identifier = identifier
         self.dayRate = dayRate
+        self.nextInvoiceNumber = nextInvoiceNumber
         self.subjectTemplate = subjectTemplate
         self.bodyTemplate = bodyTemplate
     }

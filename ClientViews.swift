@@ -62,6 +62,7 @@ struct ClientEditor: View {
     @State private var identifier: String
     @State private var rateCents: Int
     @State private var showingRatePad = false
+    @State private var nextInvoiceNumber = 1
     @State private var subjectTemplate: String
     @State private var bodyTemplate: String
 
@@ -71,6 +72,7 @@ struct ClientEditor: View {
         _email = State(initialValue: client?.email ?? "")
         _identifier = State(initialValue: client?.identifier ?? "")
         _rateCents = State(initialValue: Int(((client?.dayRate ?? 0) * 100).rounded()))
+        _nextInvoiceNumber = State(initialValue: client?.nextInvoiceNumber ?? 1)
         _subjectTemplate = State(initialValue: client?.subjectTemplate ?? Client.defaultSubject)
         _bodyTemplate = State(initialValue: client?.bodyTemplate ?? Client.defaultBody)
     }
@@ -83,7 +85,17 @@ struct ClientEditor: View {
     }
 
     private var canSave: Bool {
-        !name.trimmingCharacters(in: .whitespaces).isEmpty && !email.isEmpty
+        !name.trimmingCharacters(in: .whitespaces).isEmpty && !email.isEmpty && !idExist
+    }
+    
+    private var idExist: Bool {
+        let cleanID = identifier.uppercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanID.isEmpty else { return false }
+        
+        return clients.contains { client in
+            let clientID = client.identifier.uppercased().trimmingCharacters(in: .whitespacesAndNewlines)
+            return cleanID == clientID && name != client.name
+        }
     }
 
     private let maxIDLength = 3
@@ -107,18 +119,11 @@ struct ClientEditor: View {
                                     .filter { !$0.isWhitespace }
                                 identifier = String(cleaned)
                             }
-                        ForEach(clients) { client in
-                            if identifier == client.identifier
-                                    .uppercased()
-                                    .trimmingCharacters(in: .whitespacesAndNewlines)
-                                && name != client.name
-                                && identifier.count > 0
-                                {
-                                    Label("ID already exists, but you can still continue.", systemImage: "exclamationmark.triangle.fill")
-                                                .font(.footnote)
-                                                .foregroundStyle(.orange)
-                                                .transition(.opacity)
-                                }
+                        if idExist {
+                            Label("ID already exists.", systemImage: "exclamationmark.triangle.fill")
+                                .font(.footnote)
+                                .foregroundStyle(.orange)
+                                .transition(.opacity)
                         }
                     }
                         
@@ -132,6 +137,7 @@ struct ClientEditor: View {
                                 .foregroundStyle(rateCents == 0 ? .secondary : .primary)
                         }
                     }
+                    Stepper("Next invoice number: \(nextInvoiceNumber)", value: $nextInvoiceNumber, in: 1...999)
                 }
 
                 Section {
@@ -166,6 +172,7 @@ struct ClientEditor: View {
             client.email = email
             client.identifier = identifier
             client.dayRate = dayRate
+            client.nextInvoiceNumber = nextInvoiceNumber
             client.subjectTemplate = subjectTemplate
             client.bodyTemplate = bodyTemplate
         } else {
@@ -173,6 +180,7 @@ struct ClientEditor: View {
                                   email: email,
                                   identifier: identifier,
                                   dayRate: dayRate,
+                                  nextInvoiceNumber: nextInvoiceNumber,
                                   subjectTemplate: subjectTemplate,
                                   bodyTemplate: bodyTemplate))
         }
