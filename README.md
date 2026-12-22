@@ -2,6 +2,9 @@
 A small SwiftUI + SwiftData app: pick a client, enter days worked, and it
 generates a consistent PDF invoice and opens a pre-filled email with the PDF attached.
 
+## Renders
+
+
 ## How to build
 1. Clone or fork this repo: `https://github.com/cqyao/Zero.git`.
 2. Open `Zero.xcodeproj` in Xcode.
@@ -22,4 +25,9 @@ Select `Feature` under `Type`.
 The title should state the bug.
 Next, add headers with `Summary`, `How To Recreate`, `How To Fix` (If possible), `Expected Behaviour`, and `Current Behaviour`.
 Select `Bug` under `Type`.
+
+## Common Issues and Fixes
+1. After changing a model, the model might not save in the app. To fix it, delete the app, clean the build folder in `Xcode` , then build the app again. 
+
+
 
